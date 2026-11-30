@@ -5,8 +5,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class CityReports {
+
 
     /**
      * Issue 34: All cities in the world
@@ -15,11 +17,11 @@ public class CityReports {
      * @param connection Database connection.
      * @return List of cities.
      */
-    public ArrayList<City> getAllCities(Connection connection) {
+    public List<City> getAllCities(Connection connection) {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
-        String sql = """
+        final String sql = """
                 SELECT city.ID,
                        city.Name,
                        city.CountryCode,
@@ -38,7 +40,7 @@ public class CityReports {
 
             while (resultSet.next()) {
 
-                City city = new City();
+                final City city = new City();
 
                 city.setId(resultSet.getInt("ID"));
                 city.setName(resultSet.getString("Name"));
@@ -50,7 +52,7 @@ public class CityReports {
                         resultSet.getInt("Population"));
 
                 // Create a Country object
-                Country country = new Country();
+                final Country country = new Country();
 
                 country.setCode(
                         resultSet.getString("CountryCode"));
@@ -77,12 +79,29 @@ public class CityReports {
      * @param cities List of cities.
      * @param title Title of the report.
      */
-    public void printCityReport(ArrayList<City> cities, String title) {
+
+    public void printCityReport(List<City> cities, String title) {
 
         System.out.println(
                 "\n========== " + title + " ==========");
 
+        // Handle null or empty list
         if (cities == null || cities.isEmpty()) {
+            System.out.println("No cities found.");
+            return;
+        }
+
+        // Count valid city objects
+        int validCityCount = 0;
+
+        for (City city : cities) {
+            if (city != null) {
+                validCityCount++;
+            }
+        }
+
+        // Handle list containing only null objects
+        if (validCityCount == 0) {
             System.out.println("No cities found.");
             return;
         }
@@ -95,18 +114,31 @@ public class CityReports {
 
         for (City city : cities) {
 
+            // Skip null City objects
+            if (city == null) {
+                continue;
+            }
+
+            // Handle null Country objects
+            String countryName = "Unknown";
+
+            if (city.getCountry() != null &&
+                    city.getCountry().getName() != null) {
+                countryName = city.getCountry().getName();
+            }
+
             System.out.printf(
                     "%-25.25s %-25.25s %-25.25s %,15d%n",
-                    city.getName(),
-                    city.getCountry().getName(),
-                    city.getDistrict(),
-                    city.getPopulation());
+                    city.getName() == null ? "Unknown" : city.getName(),
+                    countryName,
+                    city.getDistrict() == null ? "Unknown" : city.getDistrict(),
+                    city.getPopulation()
+            );
         }
 
         System.out.println("-".repeat(95));
-        System.out.println("Total cities: " + cities.size());
+        System.out.println("Total cities: " + validCityCount);
     }
-
 
     /**
      * Issue 35: All cities in a selected continent
@@ -117,12 +149,12 @@ public class CityReports {
      * @param continent Name of the selected continent.
      * @return List of cities in the selected continent.
      */
-    public ArrayList<City> getCitiesByContinent(
+    public List<City> getCitiesByContinent(
             Connection connection, String continent) {
 
-        ArrayList<City> cities = new ArrayList<>();
+       final List<City> cities = new ArrayList<>();
 
-        String sql = """
+        final String sql = """
             SELECT city.ID,
                    city.Name,
                    city.CountryCode,
@@ -145,7 +177,7 @@ public class CityReports {
 
                 while (resultSet.next()) {
 
-                    City city = new City();
+                   final City city = new City();
 
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
@@ -156,7 +188,7 @@ public class CityReports {
                     city.setPopulation(
                             resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
 
                     country.setCode(
                             resultSet.getString("CountryCode"));
@@ -185,12 +217,12 @@ public class CityReports {
      * @param region Selected region.
      * @return List of cities in the selected region.
      */
-    public ArrayList<City> getCitiesByRegion(
+    public List<City> getCitiesByRegion(
             Connection connection, String region) {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
-        String sql = """
+        final String sql = """
             SELECT city.ID,
                    city.Name,
                    city.CountryCode,
@@ -213,7 +245,7 @@ public class CityReports {
 
                 while (resultSet.next()) {
 
-                    City city = new City();
+                   final City city = new City();
 
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
@@ -224,7 +256,7 @@ public class CityReports {
                     city.setPopulation(
                             resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
 
                     country.setCode(
                             resultSet.getString("CountryCode"));
@@ -243,6 +275,126 @@ public class CityReports {
         }
 
         return cities;
+    }
+
+    /**
+     * Issue 37: All cities in a selected country
+     * ordered by population from largest to smallest
+     *
+     * @param connection Database connection
+     * @param countryName selected country
+     * @return List of cities
+     */
+    public List<City> getCitiesByCountry(Connection connection, String countryName) {
+        final List<City> cities = new ArrayList<>();
+        final String sql = """
+                SELECT city.ID,
+                city.Name,
+                city.CountryCode,
+                country.Name AS CountryName,
+                city.District,
+                city.Population
+                FROM city
+                JOIN country
+                ON city.CountryCode = country.Code
+                WHERE country.Name = ?
+                ORDER BY city.Population DESC, city.ID ASC
+                """;
+        try(PreparedStatement statement = connection.prepareStatement(sql)){
+            statement.setString(1,countryName);
+            try(ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()){
+                   final City city = new City();
+                    city.setId(resultSet.getInt("ID"));
+                    city.setName(resultSet.getString("Name"));
+                    city.setCountryCode(resultSet.getString("CountryCode"));
+                    city.setDistrict(resultSet.getString("District"));
+                    city.setPopulation(resultSet.getInt("Population"));
+
+                    final Country country = new Country();
+                    country.setCode(resultSet.getString("CountryCode"));
+                    country.setName(resultSet.getString("CountryName"));
+                    city.setCountry(country);
+                    cities.add(city);
+                }
+            }
+        }catch (SQLException e) {
+            throw new IllegalStateException("Failed to retrieve cities for country: "
+                    + countryName, e);
+        }
+        return cities;
+    }
+
+
+    /**
+     * Issue 38: All cities in a selected district
+     * ordered by population from largest to smallest.
+     *
+     * @param connection Database connection.
+     * @param district Selected district.
+     * @return List of cities.
+     */
+    public List<City> getCitiesByDistrict(
+            Connection connection, String district) {
+
+        final List<City> cities = new ArrayList<>();
+
+        final String sql = """
+            SELECT city.ID,
+                   city.Name,
+                   city.CountryCode,
+                   country.Name AS CountryName,
+                   city.District,
+                   city.Population
+            FROM city
+            JOIN country
+                ON city.CountryCode = country.Code
+            WHERE city.District = ?
+            ORDER BY city.Population DESC, city.ID ASC
+            """;
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setString(1, district);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    final City city = new City();
+
+                    city.setId(resultSet.getInt("ID"));
+                    city.setName(resultSet.getString("Name"));
+                    city.setCountryCode(
+                            resultSet.getString("CountryCode"));
+                    city.setDistrict(
+                            resultSet.getString("District"));
+                    city.setPopulation(
+                            resultSet.getInt("Population"));
+
+                    final Country country = new Country();
+
+                    country.setCode(
+                            resultSet.getString("CountryCode"));
+                    country.setName(
+                            resultSet.getString("CountryName"));
+
+                    city.setCountry(country);
+                    cities.add(city);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Failed to retrieve cities for district: "
+                            + district, e);
+        }
+
+        return cities;
+    }
+    public CityReports(){
+        //Default constructor
     }
 
 }
