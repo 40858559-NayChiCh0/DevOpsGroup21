@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class TopNCityReports {
 
@@ -17,17 +18,17 @@ public class TopNCityReports {
      * @param n Number of cities to retrieve.
      * @return List of top N populated cities.
      */
-    public ArrayList<City> getTopNCitiesInWorld(
+    public List<City> getTopNCitiesInWorld(
             Connection connection, int n) {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
         if (n <= 0) {
             throw new IllegalArgumentException(
                     "N must be greater than zero.");
         }
 
-        String sql = """
+        final String sql = """
         SELECT city.ID,
                city.Name,
                city.CountryCode,
@@ -50,7 +51,7 @@ public class TopNCityReports {
 
                 while (resultSet.next()) {
 
-                    City city = new City();
+                    final City city = new City();
 
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
@@ -61,7 +62,7 @@ public class TopNCityReports {
                     city.setPopulation(
                             resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
 
                     country.setCode(
                             resultSet.getString("CountryCode"));
@@ -92,17 +93,17 @@ public class TopNCityReports {
      * @param n Number of cities to retrieve.
      * @return List of top N populated cities in the continent.
      */
-    public ArrayList<City> getTopNCitiesByContinent(
+    public List<City> getTopNCitiesByContinent(
             Connection connection, String continent, int n) {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
         if (n <= 0) {
             throw new IllegalArgumentException(
                     "N must be greater than zero.");
         }
 
-        String sql = """
+        final String sql = """
             SELECT city.ID,
                    city.Name,
                    city.CountryCode,
@@ -127,7 +128,7 @@ public class TopNCityReports {
 
                 while (resultSet.next()) {
 
-                    City city = new City();
+                    final City city = new City();
 
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
@@ -138,7 +139,7 @@ public class TopNCityReports {
                     city.setPopulation(
                             resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
 
                     country.setCode(
                             resultSet.getString("CountryCode"));
@@ -172,11 +173,11 @@ public class TopNCityReports {
      * @return List of cities ordered by population
      * @throws SQLException If a database error occurs
      */
-    public ArrayList<City> getTopNCitiesByRegion(
+    public List<City> getTopNCitiesByRegion(
             Connection connection, String region, int n)
             throws SQLException {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
         // Validate the selected region and number of cities.
         if (region == null || region.trim().isEmpty() || n <= 0) {
@@ -186,7 +187,7 @@ public class TopNCityReports {
 
         // Join city and country to filter by region.
         // Retrieve the country name for displaying the report.
-        String sql =
+        final String sql =
                 "SELECT ci.ID, ci.Name, ci.CountryCode, " +
                         "ci.District, ci.Population, " +
                         "co.Name AS CountryName " +
@@ -209,7 +210,7 @@ public class TopNCityReports {
                 // Convert each result row into a City object.
                 while (rs.next()) {
 
-                    City city = new City();
+                    final City city = new City();
 
                     city.setId(rs.getInt("ID"));
                     city.setName(rs.getString("Name"));
@@ -219,7 +220,7 @@ public class TopNCityReports {
 
                     // Populate the Country object to avoid
                     // NullPointerException when printing the report.
-                    Country country = new Country();
+                    final Country country = new Country();
                     country.setName(rs.getString("CountryName"));
                     city.setCountry(country);
 
@@ -244,11 +245,11 @@ public class TopNCityReports {
      * @return List of the top N populated cities
      * @throws SQLException If a database error occurs
      */
-    public ArrayList<City> getTopNCitiesByCountry(
+    public List<City> getTopNCitiesByCountry(
             Connection connection, String countryName, int n)
             throws SQLException {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
         // Validate the country name and N value.
         if (countryName == null || countryName.trim().isEmpty() || n <= 0) {
@@ -258,7 +259,7 @@ public class TopNCityReports {
 
         // Retrieve cities belonging to the selected country.
         // Join the country table to obtain the country name.
-        String sql =
+        final String sql =
                 "SELECT ci.ID, ci.Name, ci.CountryCode, " +
                         "ci.District, ci.Population, " +
                         "co.Name AS CountryName " +
@@ -281,7 +282,7 @@ public class TopNCityReports {
                 while (rs.next()) {
 
                     // Create and populate a City object.
-                    City city = new City();
+                    final City city = new City();
 
                     city.setId(rs.getInt("ID"));
                     city.setName(rs.getString("Name"));
@@ -292,7 +293,7 @@ public class TopNCityReports {
                             rs.getInt("Population"));
 
                     // Create the associated Country object.
-                    Country country = new Country();
+                    final Country country = new Country();
                     country.setName(
                             rs.getString("CountryName"));
 
@@ -321,11 +322,11 @@ public class TopNCityReports {
      * @return List of the top N populated cities
      * @throws SQLException If a database error occurs
      */
-    public ArrayList<City> getTopNCitiesByDistrict(
+    public List<City> getTopNCitiesByDistrict(
             Connection connection, String district, int n)
             throws SQLException {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
         // Validate the district and N value.
         if (district == null || district.trim().isEmpty() || n <= 0) {
@@ -334,7 +335,7 @@ public class TopNCityReports {
         }
 
         // Join city and country to retrieve the country name.
-        String sql =
+        final String sql =
                 "SELECT ci.ID, ci.Name, ci.CountryCode, " +
                         "ci.District, ci.Population, " +
                         "co.Name AS CountryName " +
@@ -357,7 +358,7 @@ public class TopNCityReports {
                 while (rs.next()) {
 
                     // Create and populate a City object.
-                    City city = new City();
+                    final City city = new City();
 
                     city.setId(rs.getInt("ID"));
                     city.setName(rs.getString("Name"));
@@ -367,7 +368,7 @@ public class TopNCityReports {
                     city.setPopulation(rs.getInt("Population"));
 
                     // Create the associated Country object.
-                    Country country = new Country();
+                    final Country country = new Country();
                     country.setName(rs.getString("CountryName"));
 
                     // Associate the country with the city.
@@ -381,6 +382,9 @@ public class TopNCityReports {
         }
 
         return cities;
+    }
+    public TopNCityReports() {
+        // Default constructor
     }
 
 }

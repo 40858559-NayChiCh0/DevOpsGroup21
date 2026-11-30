@@ -5,8 +5,10 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.List;
 
 public class CityReports {
+
 
     /**
      * Issue 34: All cities in the world
@@ -15,11 +17,11 @@ public class CityReports {
      * @param connection Database connection.
      * @return List of cities.
      */
-    public ArrayList<City> getAllCities(Connection connection) {
+    public List<City> getAllCities(Connection connection) {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
-        String sql = """
+        final String sql = """
                 SELECT city.ID,
                        city.Name,
                        city.CountryCode,
@@ -38,7 +40,7 @@ public class CityReports {
 
             while (resultSet.next()) {
 
-                City city = new City();
+                final City city = new City();
 
                 city.setId(resultSet.getInt("ID"));
                 city.setName(resultSet.getString("Name"));
@@ -50,7 +52,7 @@ public class CityReports {
                         resultSet.getInt("Population"));
 
                 // Create a Country object
-                Country country = new Country();
+                final Country country = new Country();
 
                 country.setCode(
                         resultSet.getString("CountryCode"));
@@ -78,7 +80,7 @@ public class CityReports {
      * @param title Title of the report.
      */
 
-    public void printCityReport(ArrayList<City> cities, String title) {
+    public void printCityReport(List<City> cities, String title) {
 
         System.out.println(
                 "\n========== " + title + " ==========");
@@ -147,12 +149,12 @@ public class CityReports {
      * @param continent Name of the selected continent.
      * @return List of cities in the selected continent.
      */
-    public ArrayList<City> getCitiesByContinent(
+    public List<City> getCitiesByContinent(
             Connection connection, String continent) {
 
-        ArrayList<City> cities = new ArrayList<>();
+       final List<City> cities = new ArrayList<>();
 
-        String sql = """
+        final String sql = """
             SELECT city.ID,
                    city.Name,
                    city.CountryCode,
@@ -175,7 +177,7 @@ public class CityReports {
 
                 while (resultSet.next()) {
 
-                    City city = new City();
+                   final City city = new City();
 
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
@@ -186,7 +188,7 @@ public class CityReports {
                     city.setPopulation(
                             resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
 
                     country.setCode(
                             resultSet.getString("CountryCode"));
@@ -215,12 +217,12 @@ public class CityReports {
      * @param region Selected region.
      * @return List of cities in the selected region.
      */
-    public ArrayList<City> getCitiesByRegion(
+    public List<City> getCitiesByRegion(
             Connection connection, String region) {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
-        String sql = """
+        final String sql = """
             SELECT city.ID,
                    city.Name,
                    city.CountryCode,
@@ -243,7 +245,7 @@ public class CityReports {
 
                 while (resultSet.next()) {
 
-                    City city = new City();
+                   final City city = new City();
 
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
@@ -254,7 +256,7 @@ public class CityReports {
                     city.setPopulation(
                             resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
 
                     country.setCode(
                             resultSet.getString("CountryCode"));
@@ -283,9 +285,9 @@ public class CityReports {
      * @param countryName selected country
      * @return List of cities
      */
-    public ArrayList<City> getCitiesByCountry(Connection connection, String countryName) {
-        ArrayList<City> cities = new ArrayList<>();
-        String sql = """
+    public List<City> getCitiesByCountry(Connection connection, String countryName) {
+        final List<City> cities = new ArrayList<>();
+        final String sql = """
                 SELECT city.ID,
                 city.Name,
                 city.CountryCode,
@@ -302,14 +304,14 @@ public class CityReports {
             statement.setString(1,countryName);
             try(ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()){
-                    City city = new City();
+                   final City city = new City();
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
                     city.setCountryCode(resultSet.getString("CountryCode"));
                     city.setDistrict(resultSet.getString("District"));
                     city.setPopulation(resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
                     country.setCode(resultSet.getString("CountryCode"));
                     country.setName(resultSet.getString("CountryName"));
                     city.setCountry(country);
@@ -332,12 +334,12 @@ public class CityReports {
      * @param district Selected district.
      * @return List of cities.
      */
-    public ArrayList<City> getCitiesByDistrict(
+    public List<City> getCitiesByDistrict(
             Connection connection, String district) {
 
-        ArrayList<City> cities = new ArrayList<>();
+        final List<City> cities = new ArrayList<>();
 
-        String sql = """
+        final String sql = """
             SELECT city.ID,
                    city.Name,
                    city.CountryCode,
@@ -360,7 +362,7 @@ public class CityReports {
 
                 while (resultSet.next()) {
 
-                    City city = new City();
+                    final City city = new City();
 
                     city.setId(resultSet.getInt("ID"));
                     city.setName(resultSet.getString("Name"));
@@ -371,7 +373,7 @@ public class CityReports {
                     city.setPopulation(
                             resultSet.getInt("Population"));
 
-                    Country country = new Country();
+                    final Country country = new Country();
 
                     country.setCode(
                             resultSet.getString("CountryCode"));
@@ -390,6 +392,9 @@ public class CityReports {
         }
 
         return cities;
+    }
+    public CityReports(){
+        //Default constructor
     }
 
 }
