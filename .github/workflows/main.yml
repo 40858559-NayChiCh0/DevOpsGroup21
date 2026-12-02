@@ -15,9 +15,7 @@ on:
 
 jobs:
 
-  # ==========================================
   # JOB 1: UNIT TESTS AND CODECOV
-  # ==========================================
   UnitTests:
     name: Unit Tests
     runs-on: ubuntu-24.04
@@ -84,9 +82,7 @@ jobs:
         run: docker compose down
 
 
-  # ==========================================
   # JOB 2: INTEGRATION TESTS AND CODECOV
-  # ==========================================
   IntegrationTests:
     name: Integration Tests
     runs-on: ubuntu-24.04
@@ -207,9 +203,7 @@ jobs:
           overwrite: true
 
 
-  # ==========================================
   # JOB 4: AUTOMATIC GITHUB RELEASE
-  # ==========================================
   Release:
     name: GitHub Release
     needs: Build
